@@ -3,7 +3,6 @@ import { HeroSection } from '@frontend/components/hero/HeroSection'
 import { AtelierRibbon } from '@frontend/components/home/AtelierRibbon'
 import { CategoryShowcase } from '@frontend/components/home/CategoryShowcase'
 import { SectionHeader } from '@frontend/components/home/SectionHeader'
-import { Bottle3DShowcase } from '@frontend/components/home/Bottle3DShowcase'
 import { PromoBanner } from '@frontend/components/home/PromoBanner'
 import { AtelierStory } from '@frontend/components/home/AtelierStory'
 import { ProductGrid } from '@frontend/components/product/ProductGrid'
@@ -41,7 +40,7 @@ export default async function HomePage() {
         Skip to content
       </a>
 
-      {/* Framed Editorial Hero + Interactive Signature Rail */}
+      {/* Majestic Editorial Hero + Curated Signature Portfolio */}
       <HeroSection />
 
       {/* Subtle Atelier Craftsmanship Ribbon */}
@@ -65,9 +64,6 @@ export default async function HomePage() {
         />
         <ProductGrid products={newArrivals} />
       </section>
-
-      {/* Interactive 3D Flacon Atelier Showcase */}
-      <Bottle3DShowcase />
 
       {/* Under Rs. 2,000 Accessible Luxury Banner */}
       <PromoBanner />
