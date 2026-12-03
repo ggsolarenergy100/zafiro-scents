@@ -1,27 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/auth'
 import { prisma } from '@backend/database/db'
 import { OrderStatus } from '@prisma/client'
+import { getAuthorizedAdmin } from '@/lib/admin-auth'
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await auth()
+    const adminUser = await getAuthorizedAdmin()
 
-    if (!session?.user || session.user.role !== 'admin') {
-      return NextResponse.json(
-        { error: 'Forbidden. Administrator access required.' },
-        { status: 403 }
-      )
+    if (!adminUser) {
+      return NextResponse.json({ error: 'Not Found' }, { status: 404 })
     }
 
     const { id } = await params
     const body = await req.json()
     const { status } = body
 
-    if (!status || !['pending', 'confirmed', 'shipped', 'delivered'].includes(status)) {
+    if (!status || !['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].includes(status)) {
       return NextResponse.json(
         { error: 'Invalid order status provided.' },
         { status: 400 }

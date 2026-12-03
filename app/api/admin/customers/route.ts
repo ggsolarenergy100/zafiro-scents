@@ -1,16 +1,13 @@
 import { NextResponse } from 'next/server'
-import { auth } from '@/auth'
 import { prisma } from '@backend/database/db'
+import { getAuthorizedAdmin } from '@/lib/admin-auth'
 
 export async function GET() {
   try {
-    const session = await auth()
+    const adminUser = await getAuthorizedAdmin()
 
-    if (!session?.user || session.user.role !== 'admin') {
-      return NextResponse.json(
-        { error: 'Forbidden. Administrator access required.' },
-        { status: 403 }
-      )
+    if (!adminUser) {
+      return NextResponse.json({ error: 'Not Found' }, { status: 404 })
     }
 
     const customers = await prisma.user.findMany({

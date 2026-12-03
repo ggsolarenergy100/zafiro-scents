@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { SITE_CONFIG, CONTACT_MAILTO } from '@/lib/site-config'
 
 const footerNav = [
   {
@@ -21,6 +22,7 @@ const footerNav = [
       { href: '/cart', label: 'Cart' },
       { href: '/checkout', label: 'Checkout' },
       { href: '/profile', label: 'Client Account & Orders' },
+      { href: '/contact', label: 'Contact Us' },
       { href: '/login', label: 'Sign In / Register' },
     ],
   },
@@ -129,9 +131,15 @@ export function Footer() {
           <p className="text-xs text-[var(--text-muted)]">
             © {new Date().getFullYear()} Zafiro Scents. All rights reserved.
           </p>
-          <p className="text-xs text-[var(--text-muted)]">
-            Crafted with care — Lahore, Pakistan
-          </p>
+          <div className="flex flex-col sm:flex-row items-center gap-4 text-xs text-[var(--text-muted)]">
+            <a
+              href={CONTACT_MAILTO}
+              className="hover:text-[var(--accent)] transition-colors underline underline-offset-4"
+            >
+              {SITE_CONFIG.contactEmail}
+            </a>
+            <span>Crafted with care — {SITE_CONFIG.location}</span>
+          </div>
         </div>
       </div>
     </footer>

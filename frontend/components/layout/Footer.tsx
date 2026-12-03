@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { SITE_CONFIG, CONTACT_MAILTO } from '@/lib/site-config'
 
 const footerNav = [
   {
@@ -23,6 +24,7 @@ const footerNav = [
       { href: '/cart', label: 'Shopping Bag' },
       { href: '/checkout', label: 'Express Checkout' },
       { href: '/profile', label: 'Account & Order History' },
+      { href: '/contact', label: 'Contact Us' },
       { href: '/login', label: 'Sign In / Join Atelier' },
     ],
   },
@@ -221,10 +223,16 @@ export function Footer() {
           <p className="text-xs text-[var(--text-muted)]">
             © {new Date().getFullYear()} Zafiro Scents. All rights reserved.
           </p>
-          <div className="flex items-center gap-6 text-xs text-[var(--text-muted)]">
+          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 text-xs text-[var(--text-muted)]">
+            <a
+              href={CONTACT_MAILTO}
+              className="hover:text-[var(--accent)] transition-colors underline underline-offset-4"
+            >
+              {SITE_CONFIG.contactEmail}
+            </a>
             <span className="inline-flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-              Hand-poured in Lahore, Pakistan
+              Hand-poured in {SITE_CONFIG.location}
             </span>
           </div>
         </div>

@@ -34,7 +34,7 @@ interface Order {
   id: string
   orderNumber: string
   total: number
-  status: 'pending' | 'confirmed' | 'shipped' | 'delivered'
+  status: 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'
   paymentMethod: string
   shippingName: string
   shippingPhone: string
@@ -77,7 +77,7 @@ interface Customer {
 }
 
 export function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<TabType>('overview')
+  const [activeTab, setActiveTab] = useState<TabType>('orders')
   const [loading, setLoading] = useState(true)
   const [feedback, setFeedback] = useState<{ text: string; type: 'success' | 'error' } | null>(null)
 
@@ -269,13 +269,15 @@ export function AdminDashboard() {
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
       case 'delivered':
-        return 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20'
+        return 'bg-green-500/10 text-green-700 border-green-500/25'
       case 'shipped':
-        return 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20'
+        return 'bg-blue-500/10 text-blue-700 border-blue-500/25'
       case 'confirmed':
-        return 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
+        return 'bg-amber-500/10 text-amber-700 border-amber-500/25'
+      case 'cancelled':
+        return 'bg-red-500/10 text-red-700 border-red-500/25'
       default:
-        return 'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20'
+        return 'bg-orange-500/10 text-orange-700 border-orange-500/25'
     }
   }
 
@@ -570,7 +572,7 @@ export function AdminDashboard() {
           {/* Controls: Filter & Search */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#FAF2EB]/70 dark:bg-[#1E1714]/70 border border-[var(--border)] rounded-2xl p-4">
             <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto">
-              {['all', 'pending', 'confirmed', 'shipped', 'delivered'].map((s) => (
+              {['all', 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].map((s) => (
                 <button
                   key={s}
                   onClick={() => setOrdersFilter(s)}
@@ -606,75 +608,167 @@ export function AdminDashboard() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[var(--bg)] border-b border-[var(--border)] text-[var(--text-muted)] uppercase tracking-wider">
-                    <tr>
-                      <th className="py-3 px-4 font-semibold">Order #</th>
-                      <th className="py-3 px-4 font-semibold">Date</th>
-                      <th className="py-3 px-4 font-semibold">Customer Details</th>
-                      <th className="py-3 px-4 font-semibold">City & Address</th>
-                      <th className="py-3 px-4 font-semibold">Total (PKR)</th>
-                      <th className="py-3 px-4 font-semibold">Status</th>
-                      <th className="py-3 px-4 font-semibold text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)]/60">
-                    {filteredOrders.map((ord) => (
-                      <tr key={ord.id} className="hover:bg-[var(--accent)]/5 transition-colors">
-                        <td className="py-3.5 px-4 font-mono font-bold text-[var(--accent)]">
-                          {ord.orderNumber}
-                        </td>
-                        <td className="py-3.5 px-4 text-[var(--text-muted)] whitespace-nowrap">
-                          {new Date(ord.createdAt).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <p className="font-semibold text-[var(--text)]">{ord.shippingName}</p>
-                          <p className="text-[11px] text-[var(--text-muted)] font-mono">{ord.shippingPhone}</p>
-                          {ord.user?.email && (
-                            <p className="text-[10px] text-[var(--accent)]">{ord.user.email}</p>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 max-w-xs">
-                          <span className="font-medium text-[var(--text)]">{ord.shippingCity}</span>
-                          <p className="text-[11px] text-[var(--text-muted)] truncate">{ord.shippingAddress}</p>
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-sm text-[var(--text)]">
+              <>
+                {/* Mobile Card Layout */}
+                <div className="md:hidden divide-y divide-[var(--border)]/60">
+                  {filteredOrders.map((ord) => (
+                    <div key={ord.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-mono font-bold text-sm text-[var(--accent)]">
+                            {ord.orderNumber}
+                          </p>
+                          <p className="text-[11px] text-[var(--text-muted)]">
+                            {new Date(ord.createdAt).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </p>
+                        </div>
+                        <p className="font-bold text-sm text-[var(--text)]">
                           Rs. {ord.total.toLocaleString()}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <select
-                            value={ord.status}
-                            disabled={updatingId === ord.id}
-                            onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
-                            className={`text-xs uppercase font-bold tracking-wider py-1 px-2.5 rounded-lg border outline-none cursor-pointer bg-[var(--bg)] ${getStatusBadge(
-                              ord.status
-                            )}`}
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="confirmed">Confirmed</option>
-                            <option value="shipped">Shipped</option>
-                            <option value="delivered">Delivered</option>
-                          </select>
-                        </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <button
-                            onClick={() => setSelectedOrder(ord)}
-                            className="px-2.5 py-1 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10 rounded-md font-medium"
-                          >
-                            Inspect Details
-                          </button>
-                        </td>
+                        </p>
+                      </div>
+
+                      <div className="text-xs space-y-1">
+                        <p className="font-semibold text-[var(--text)]">
+                          {ord.shippingName} • <span className="font-mono font-normal text-[var(--text-muted)]">{ord.shippingPhone}</span>
+                        </p>
+                        <p className="text-[var(--text-muted)]">
+                          {ord.shippingAddress}, {ord.shippingCity}
+                        </p>
+                      </div>
+
+                      <div className="text-xs bg-[var(--bg)]/70 rounded-lg p-2.5 border border-[var(--border)]/60 space-y-1">
+                        <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+                          Products
+                        </p>
+                        {ord.items.map((item) => (
+                          <p key={item.id} className="text-[var(--text)]">
+                            {item.productVariant?.product?.name || 'Fragrance'}{' '}
+                            <span className="text-[var(--text-muted)]">
+                              ({item.productVariant?.sizeMl}ml × {item.quantity})
+                            </span>
+                          </p>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 pt-1">
+                        <select
+                          value={ord.status}
+                          disabled={updatingId === ord.id}
+                          onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
+                          aria-label={`Status for order ${ord.orderNumber}`}
+                          className={`text-xs uppercase font-bold tracking-wider py-1.5 px-2.5 rounded-lg border outline-none cursor-pointer bg-[var(--bg)] ${getStatusBadge(
+                            ord.status
+                          )}`}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="confirmed">Confirmed</option>
+                          <option value="shipped">Shipped</option>
+                          <option value="delivered">Delivered</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                        <button
+                          onClick={() => setSelectedOrder(ord)}
+                          className="px-3 py-1.5 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10 rounded-md font-medium"
+                        >
+                          Details
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table Layout */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[var(--bg)] border-b border-[var(--border)] text-[var(--text-muted)] uppercase tracking-wider">
+                      <tr>
+                        <th className="py-3 px-4 font-semibold">Order #</th>
+                        <th className="py-3 px-4 font-semibold">Date</th>
+                        <th className="py-3 px-4 font-semibold">Customer Details</th>
+                        <th className="py-3 px-4 font-semibold">Address</th>
+                        <th className="py-3 px-4 font-semibold">Products</th>
+                        <th className="py-3 px-4 font-semibold">Total (PKR)</th>
+                        <th className="py-3 px-4 font-semibold">Status</th>
+                        <th className="py-3 px-4 font-semibold text-right">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border)]/60">
+                      {filteredOrders.map((ord) => (
+                        <tr key={ord.id} className="hover:bg-[var(--accent)]/5 transition-colors">
+                          <td className="py-3.5 px-4 font-mono font-bold text-[var(--accent)]">
+                            {ord.orderNumber}
+                          </td>
+                          <td className="py-3.5 px-4 text-[var(--text-muted)] whitespace-nowrap">
+                            {new Date(ord.createdAt).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <p className="font-semibold text-[var(--text)]">{ord.shippingName}</p>
+                            <p className="text-[11px] text-[var(--text-muted)] font-mono">{ord.shippingPhone}</p>
+                            {ord.user?.email && (
+                              <p className="text-[10px] text-[var(--accent)]">{ord.user.email}</p>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 max-w-[200px]">
+                            <span className="font-medium text-[var(--text)]">{ord.shippingCity}</span>
+                            <p className="text-[11px] text-[var(--text-muted)] truncate">{ord.shippingAddress}</p>
+                          </td>
+                          <td className="py-3.5 px-4 max-w-[220px]">
+                            <div className="space-y-0.5">
+                              {ord.items.map((item) => (
+                                <p key={item.id} className="text-[11px] text-[var(--text)] truncate">
+                                  {item.productVariant?.product?.name || 'Fragrance'}{' '}
+                                  <span className="text-[var(--text-muted)]">
+                                    ({item.productVariant?.sizeMl}ml × {item.quantity})
+                                  </span>
+                                </p>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-sm text-[var(--text)] whitespace-nowrap">
+                            Rs. {ord.total.toLocaleString()}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <select
+                              value={ord.status}
+                              disabled={updatingId === ord.id}
+                              onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
+                              aria-label={`Status for order ${ord.orderNumber}`}
+                              className={`text-xs uppercase font-bold tracking-wider py-1 px-2.5 rounded-lg border outline-none cursor-pointer bg-[var(--bg)] ${getStatusBadge(
+                                ord.status
+                              )}`}
+                            >
+                              <option value="pending">Pending</option>
+                              <option value="confirmed">Confirmed</option>
+                              <option value="shipped">Shipped</option>
+                              <option value="delivered">Delivered</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <button
+                              onClick={() => setSelectedOrder(ord)}
+                              className="px-2.5 py-1 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10 rounded-md font-medium whitespace-nowrap"
+                            >
+                              Inspect Details
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 

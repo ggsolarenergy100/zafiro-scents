@@ -18,6 +18,7 @@ enum OrderStatus {
   confirmed
   shipped
   delivered
+  cancelled
 }
 
 model Product {
