@@ -61,6 +61,7 @@ providers.push(
 }))
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  trustHost: true,
   providers,
   pages: {
     signIn: '/login',
@@ -88,7 +89,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return true
         } catch (error) {
           console.error('Google sign-in user sync error:', error)
-          return false
+          // Allow sign-in to proceed with default customer role if DB sync fails
+          user.role = user.role || 'customer'
+          return true
         }
       }
       return true
